@@ -328,6 +328,34 @@
   .hrow .hb span { color: var(--baby); }
   .hempty { padding: 4px 4px 6px; font-size: 13px; color: var(--muted); text-align: center; }
   footer { font-size: 11px; letter-spacing: 0.2em; color: var(--muted); font-weight: 800; text-align: center; }
+  .trybadge {
+    display: inline-block; padding: 5px 14px; border-radius: 999px; font-size: 12px; font-weight: 900; letter-spacing: 0.08em;
+    color: var(--baby); background: #0f0b10; border: 1px solid rgba(255,47,146,0.55);
+    box-shadow: 0 0 12px rgba(255,47,146,0.25); text-align: center;
+  }
+  .trybadge.locked { color: #2a1a00; border-color: transparent; background: linear-gradient(135deg, #ffe9a8, var(--gold) 50%, #d9a23a); box-shadow: 0 0 14px rgba(255,209,102,0.45); }
+  .trybadge.pending { color: #fff; background: linear-gradient(180deg, #ff4aa3, var(--pink)); border-color: transparent; }
+  .gamble {
+    width: 100%; display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 16px;
+    background: rgba(255,47,146,0.06); border: 1px dashed rgba(255,182,217,0.45);
+    animation: pop .45s cubic-bezier(.2,.9,.3,1.2);
+  }
+  .cheeky { margin: 0; text-align: center; font-size: 13px; font-weight: 700; color: var(--baby); line-height: 1.35; }
+  .gbtns { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .btn-lockin, .btn-gamble {
+    min-height: 54px; padding: 10px 8px; border-radius: 12px; cursor: pointer; font-weight: 900; font-size: 15px; line-height: 1.2;
+  }
+  .btn-lockin { border: none; color: #2a1a00; background: linear-gradient(135deg, #ffe9a8, var(--gold) 50%, #d9a23a); box-shadow: 0 4px 16px rgba(255,209,102,0.35); }
+  .btn-gamble { border: 2px solid var(--pink); color: #fff; background: #1d1520; box-shadow: 0 0 14px rgba(255,47,146,0.35); }
+  .btn-lockin:active, .btn-gamble:active { transform: translateY(1px); }
+  .btn-lockin:disabled, .btn-gamble:disabled { opacity: 0.5; cursor: not-allowed; }
+  .st { display: inline-block; margin-top: 6px; padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 900; letter-spacing: 0.06em; }
+  .st.lk { color: #2a1a00; background: linear-gradient(135deg, #ffe9a8, var(--gold) 50%, #d9a23a); }
+  .st.un { color: #fff; background: var(--pink); box-shadow: 0 0 10px rgba(255,47,146,0.5); }
+  .st.no { color: var(--muted); border: 1px solid var(--border); }
+  .tstatus { font-size: 11px; font-weight: 900; letter-spacing: 0.12em; margin-top: 4px; }
+  .tstatus.lk { color: var(--gold); }
+  .tstatus.un { color: var(--pink); }
   .hidden { display: none !important; }
   @media (prefers-reduced-motion: reduce) {
     .cracker.idle .half, .giftwrap.idle .glid, .giftwrap.idle .bow, .btn-main::after { animation: none; }
@@ -342,7 +370,7 @@
     <button class="mute" id="muteBtn" type="button" aria-label="Toggle sound">🔊</button>
     <h1>WORSHIP <span>JORJA</span></h1>
     <div class="badge">VIP DAILY CRACKER</div>
-    <p class="sub" id="subtitle">One cracker. One morning box. Every day.</p>
+    <p class="sub" id="subtitle">3 tries a day on each. Lock it in, or gamble.</p>
   </header>
 
   <div class="progress" id="progress">
@@ -362,6 +390,7 @@
   <section class="panel" id="crackerPanel">
     <div class="marquee">✦ DAILY LUXURY CRACKER ✦</div>
     <div class="ptitle">Pull Today’s Cracker</div>
+    <div class="trybadge" id="crackerTries">3 tries left</div>
     <p class="phint" id="crackerHint">Tap the cracker to pull it apart.</p>
     <div class="stage">
       <button class="cracker idle" id="cracker" type="button" aria-label="Pull today’s cracker">
@@ -379,6 +408,14 @@
         <div class="dash"></div>
         <div class="tk">Videos Today</div>
         <div class="vbadge"><b id="outVideos">0</b><span id="outVideosWord">Videos</span></div>
+        <div class="tstatus" id="ticketStatus"></div>
+      </div>
+    </div>
+    <div class="gamble hidden" id="crackerChoice">
+      <p class="cheeky">Give this up and risk getting fewer videos… or hit bigger 😈</p>
+      <div class="gbtns">
+        <button class="btn-lockin" id="crackerLockBtn" type="button">Lock This In 🔒</button>
+        <button class="btn-gamble" id="crackerGambleBtn" type="button">Gamble &amp; Re-Pull (2 left) 🎲</button>
       </div>
     </div>
     <button class="btn-main" id="pullBtn" type="button">PULL TODAY’S CRACKER</button>
@@ -388,6 +425,7 @@
   <section class="panel" id="boxPanel">
     <div class="marquee">✦ MORNING PHOTO BOX ✦</div>
     <div class="ptitle">Morning Photo Box</div>
+    <div class="trybadge" id="boxTries">3 tries left</div>
     <p class="phint" id="boxHint">Tap the box to unwrap your morning photos.</p>
     <div class="stage">
       <button class="giftwrap idle" id="gift" type="button" aria-label="Open morning photo box">
@@ -402,6 +440,14 @@
       <div class="tk">Your Morning Photos</div>
       <div class="bignum" id="outPhotos">0</div>
       <div class="photolabel" id="outPhotosLabel">Morning Photos 📸</div>
+      <div class="tstatus" id="photoStatus"></div>
+    </div>
+    <div class="gamble hidden" id="boxChoice">
+      <p class="cheeky">Give it up and roll again… could jump to a 9 or 10, or crash to a 1 or 2 😈</p>
+      <div class="gbtns">
+        <button class="btn-lockin" id="boxKeepBtn" type="button">Keep X Photos 🔒</button>
+        <button class="btn-gamble" id="boxGambleBtn" type="button">Gamble for More (2 left) 🎲</button>
+      </div>
     </div>
     <button class="btn-gold" id="boxBtn" type="button">OPEN MORNING PHOTO BOX</button>
     <div class="lockline" id="boxLock"></div>
@@ -410,9 +456,9 @@
   <section class="summary hidden" id="summary">
     <h2>TODAY’S DROP — SCREENSHOT &amp; SEND TO JORJA</h2>
     <div class="sgrid">
-      <div class="scell full"><div class="k">Scenario</div><div class="v p" id="sumScenario">Not pulled yet</div></div>
+      <div class="scell full"><div class="k">Scenario</div><div class="v p" id="sumScenario">Not pulled yet</div><div><span class="st no" id="sumCrackerStatus">Not pulled yet</span></div></div>
       <div class="scell"><div class="k">Videos</div><div class="v" id="sumVideos">—</div></div>
-      <div class="scell"><div class="k">Morning Photos</div><div class="v g" id="sumPhotos">—</div></div>
+      <div class="scell"><div class="k">Morning Photos</div><div class="v g" id="sumPhotos">—</div><div><span class="st no" id="sumBoxStatus">Not opened yet</span></div></div>
     </div>
     <div class="sfoot" id="sumFoot">WORSHIP JORJA · VIP</div>
     <button class="btn-sec" id="copyBtn" type="button">Copy Today’s Drop</button>
@@ -431,7 +477,7 @@
   "use strict";
   var SCENARIOS = ["Step mum","Step sis","Cuck","BNWO","Police role play","Pegging","Chastity","Sissy training","Bratty Scouse ruin","Caught red-handed","Forced bi / humiliation","Body worship & feet","Jorja’s personal toy","Blackmail fantasy","Boss cuck gangbang"];
   var START = "2026-12-25", END = "2027-01-25", TOTAL = 32;
-  var STORE = "wj_vip_cracker_v1";
+  var STORE = "wj_vip_cracker_v2";
   var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
   function pad(n) { return (n < 10 ? "0" : "") + n; }
@@ -576,12 +622,29 @@
     return pad(Math.floor(s / 3600)) + ":" + pad(Math.floor((s % 3600) / 60)) + ":" + pad(s % 60);
   }
 
+  // ---------- gamble state ----------
+  // day record: { c: {tries:[{scenario,videos}], locked:bool, lockedTry:n}, b: {tries:[n], locked:bool, lockedTry:n} }
+  var MAX_TRIES = 3;
+  function normDay(data, k) {
+    var d = data[k];
+    if (!d || typeof d !== "object") return { c: null, b: null };
+    return { c: d.c && d.c.tries && d.c.tries.length ? d.c : null, b: d.b && d.b.tries && d.b.tries.length ? d.b : null };
+  }
+  function curC(st) { return st ? st.tries[st.tries.length - 1] : null; }
+  function decided(st) { return !!(st && (st.locked || st.tries.length >= MAX_TRIES)); }
+  function lockLabel(st) {
+    if (!st) return "";
+    var n = st.tries.length;
+    if (n >= MAX_TRIES) return "Final Try · Locked In 🔒";
+    return "Locked In 🔒 · Try " + (st.lockedTry || n);
+  }
+
   function render() {
     var now = new Date(), k = keyOf(now), ph = phase(k), data = load();
     shownKey = k;
-    var today = data[k] || {};
+    var today = normDay(data, k);
+    var cs = today.c, bs = today.b;
 
-    // progress
     if (ph === "active") {
       var dn = dayNum(k), left = dayDiff(k, END);
       $("dayBadge").textContent = "Day " + dn + " of " + TOTAL + " · " + pretty(k);
@@ -603,55 +666,88 @@
     if (ph === "after") { $("noticeTitle").textContent = "EVENT COMPLETE"; $("noticeText").textContent = "25 Dec – 25 Jan · That’s a wrap on your VIP holiday drop. Every day you unlocked is saved in the log below."; }
 
     var playable = ph === "active";
-    $("crackerPanel").classList.toggle("hidden", !playable && !today.scenario);
-    $("boxPanel").classList.toggle("hidden", !playable && !today.photos);
+    $("crackerPanel").classList.toggle("hidden", !playable && !cs);
+    $("boxPanel").classList.toggle("hidden", !playable && !bs);
 
     // cracker
-    var cDone = !!today.scenario;
+    var cHas = !!cs, cLocked = decided(cs), cPending = cHas && !cLocked;
+    var cN = cHas ? cs.tries.length : 0;
     if (!busyCracker) {
-      cracker.classList.toggle("pulled", cDone);
-      cracker.classList.toggle("idle", !cDone && playable);
-      cracker.disabled = cDone || !playable;
-      pullBtn.disabled = cDone || !playable;
-      pullBtn.textContent = cDone ? "CRACKER PULLED ✓" : "PULL TODAY’S CRACKER";
-      $("crackerHint").textContent = cDone ? "Today’s cracker is pulled. Screenshot it for Jorja." : "Tap the cracker to pull it apart.";
+      cracker.classList.toggle("pulled", cHas);
+      cracker.classList.toggle("idle", !cHas && playable);
+      cracker.disabled = cHas || !playable;
+      pullBtn.classList.toggle("hidden", cHas);
+      pullBtn.disabled = cHas || !playable;
+      pullBtn.textContent = "PULL TODAY’S CRACKER";
+      $("crackerChoice").classList.toggle("hidden", !(cPending && playable));
+      $("crackerLockBtn").disabled = false; $("crackerGambleBtn").disabled = false;
+      if (cPending) $("crackerGambleBtn").textContent = "Gamble & Re-Pull (" + (MAX_TRIES - cN) + " left) 🎲";
+      $("crackerHint").textContent = !cHas ? "Tap the cracker to pull it apart. You get 3 tries." : cLocked ? (playable ? "Today’s cracker is locked in. Screenshot it for Jorja." : "Your cracker result.") : "Lock it in, or gamble and re-pull.";
     }
-    $("ticket").classList.toggle("hidden", !cDone);
-    if (cDone) {
-      $("outScenario").textContent = today.scenario;
-      $("outVideos").textContent = today.videos;
-      $("outVideosWord").textContent = today.videos === 1 ? "Video" : "Videos";
+    $("ticket").classList.toggle("hidden", !cHas);
+    if (cHas) {
+      var cc = curC(cs);
+      $("outScenario").textContent = cc.scenario;
+      $("outVideos").textContent = cc.videos;
+      $("outVideosWord").textContent = cc.videos === 1 ? "Video" : "Videos";
       $("ticketHead").textContent = "DAY " + dayNum(k) + " · " + pretty(k).toUpperCase() + " · CRACKER";
+      var ts = $("ticketStatus");
+      ts.textContent = cLocked ? lockLabel(cs).toUpperCase() : "TRY " + cN + " OF 3 · NOT LOCKED IN YET";
+      ts.className = "tstatus " + (cLocked ? "lk" : "un");
     }
-    $("crackerPanel").classList.toggle("done", cDone);
+    var ctb = $("crackerTries");
+    ctb.className = "trybadge" + (cLocked ? " locked" : cHas ? " pending" : "");
+    ctb.textContent = !cHas ? "3 tries left" : cLocked ? lockLabel(cs) : "Try " + cN + " of 3 · " + (MAX_TRIES - cN) + (MAX_TRIES - cN === 1 ? " gamble left" : " gambles left");
+    $("crackerPanel").classList.toggle("done", cLocked);
 
     // box
-    var bDone = !!today.photos;
+    var bHas = !!bs, bLocked = decided(bs), bPending = bHas && !bLocked;
+    var bN = bHas ? bs.tries.length : 0;
     if (!busyBox) {
-      gift.classList.toggle("open", bDone);
-      gift.classList.toggle("idle", !bDone && playable);
-      gift.disabled = bDone || !playable;
-      boxBtn.disabled = bDone || !playable;
-      boxBtn.textContent = bDone ? "MORNING BOX OPENED ✓" : "OPEN MORNING PHOTO BOX";
-      $("boxHint").textContent = bDone ? "Your morning box is open for today." : "Tap the box to unwrap your morning photos.";
+      gift.classList.toggle("open", bHas);
+      gift.classList.toggle("idle", !bHas && playable);
+      gift.disabled = bHas || !playable;
+      boxBtn.classList.toggle("hidden", bHas);
+      boxBtn.disabled = bHas || !playable;
+      boxBtn.textContent = "OPEN MORNING PHOTO BOX";
+      $("boxChoice").classList.toggle("hidden", !(bPending && playable));
+      $("boxKeepBtn").disabled = false; $("boxGambleBtn").disabled = false;
+      if (bPending) {
+        var bp = curC(bs);
+        $("boxKeepBtn").textContent = "Keep " + bp + (bp === 1 ? " Photo" : " Photos") + " 🔒";
+        $("boxGambleBtn").textContent = "Gamble for More (" + (MAX_TRIES - bN) + " left) 🎲";
+      }
+      $("boxHint").textContent = !bHas ? "Tap the box to unwrap your morning photos. You get 3 tries." : bLocked ? "Your morning photos are locked in for today." : "Keep it, or gamble for more.";
     }
-    $("photocard").classList.toggle("hidden", !bDone);
-    if (bDone) {
-      $("outPhotos").textContent = today.photos;
-      $("outPhotosLabel").textContent = (today.photos === 1 ? "Morning Photo" : "Morning Photos") + " 📸";
+    $("photocard").classList.toggle("hidden", !bHas);
+    if (bHas) {
+      var bcur = curC(bs);
+      $("outPhotos").textContent = bcur;
+      $("outPhotosLabel").textContent = (bcur === 1 ? "Morning Photo" : "Morning Photos") + " 📸";
+      var ps = $("photoStatus");
+      ps.textContent = bLocked ? lockLabel(bs).toUpperCase() : "TRY " + bN + " OF 3 · NOT LOCKED IN YET";
+      ps.className = "tstatus " + (bLocked ? "lk" : "un");
     }
-    $("boxPanel").classList.toggle("done", bDone);
+    var btb = $("boxTries");
+    btb.className = "trybadge" + (bLocked ? " locked" : bHas ? " pending" : "");
+    btb.textContent = !bHas ? "3 tries left" : bLocked ? lockLabel(bs) : "Try " + bN + " of 3 · " + (MAX_TRIES - bN) + (MAX_TRIES - bN === 1 ? " gamble left" : " gambles left");
+    $("boxPanel").classList.toggle("done", bLocked);
 
-    updateLocks(now, k, ph, cDone, bDone);
+    updateLocks(now, k, ph, cLocked, bLocked);
 
     // summary
-    var sum = $("summary");
-    sum.classList.toggle("hidden", !(cDone || bDone));
-    $("sumScenario").textContent = cDone ? today.scenario : "Not pulled yet";
-    $("sumScenario").classList.toggle("pending", !cDone);
-    $("sumVideos").textContent = cDone ? today.videos + (today.videos === 1 ? " Video" : " Videos") : "—";
-    $("sumPhotos").textContent = bDone ? today.photos + (today.photos === 1 ? " Morning Photo 📸" : " Morning Photos 📸") : "Not opened yet";
-    $("sumPhotos").classList.toggle("pending", !bDone);
+    $("summary").classList.toggle("hidden", !(cHas || bHas));
+    var ccv = curC(cs), bvv = curC(bs);
+    $("sumScenario").textContent = cHas ? ccv.scenario : "Not pulled yet";
+    $("sumScenario").classList.toggle("pending", !cHas);
+    $("sumVideos").textContent = cHas ? ccv.videos + (ccv.videos === 1 ? " Video" : " Videos") : "—";
+    $("sumPhotos").textContent = bHas ? bvv + (bvv === 1 ? " Morning Photo 📸" : " Morning Photos 📸") : "Not opened yet";
+    $("sumPhotos").classList.toggle("pending", !bHas);
+    var scs = $("sumCrackerStatus"), sbs = $("sumBoxStatus");
+    scs.className = "st " + (!cHas ? "no" : cLocked ? "lk" : "un");
+    scs.textContent = !cHas ? "Not pulled yet" : cLocked ? (cs.tries.length >= MAX_TRIES ? "Final Try · Locked In 🔒" : "Locked In 🔒 on Try " + (cs.lockedTry || cN)) : "Undecided · Try " + cN + " of 3";
+    sbs.className = "st " + (!bHas ? "no" : bLocked ? "lk" : "un");
+    sbs.textContent = !bHas ? "Not opened yet" : bLocked ? (bs.tries.length >= MAX_TRIES ? "Final Try · Locked In 🔒" : "Locked In 🔒 on Try " + (bs.lockedTry || bN)) : "Undecided · Try " + bN + " of 3";
     $("sumFoot").textContent = "WORSHIP JORJA · VIP · DAY " + dayNum(k) + " · " + pretty(k).toUpperCase();
 
     renderHistory(data, k);
@@ -676,80 +772,154 @@
 
   function renderHistory(data, k) {
     var list = $("hlist"); list.innerHTML = "";
-    var keys = Object.keys(data).filter(function (d) { return d >= START && d <= END && d < k && data[d] && (data[d].scenario || data[d].photos); }).sort().reverse();
+    var keys = Object.keys(data).filter(function (d) { if (d < START || d > END || d >= k) return false; var t = normDay(data, d); return !!(t.c || t.b); }).sort().reverse();
     if (!keys.length) { var e = document.createElement("div"); e.className = "hempty"; e.textContent = "No past days yet. Your daily pulls will show up here."; list.appendChild(e); return; }
     keys.forEach(function (d) {
-      var t = data[d];
+      var t = normDay(data, d);
       var row = document.createElement("div"); row.className = "hrow";
       var hd = document.createElement("div"); hd.className = "hd";
       hd.innerHTML = "<span></span><span></span>";
       hd.children[0].textContent = "Day " + dayNum(d) + " of " + TOTAL;
       hd.children[1].textContent = pretty(d);
       var hb = document.createElement("div"); hb.className = "hb";
-      var s1 = document.createElement("b"); s1.textContent = t.scenario ? t.scenario : "Cracker not pulled";
+      var s1 = document.createElement("b");
+      var cc = curC(t.c);
+      s1.textContent = cc ? cc.scenario : "Cracker not pulled";
       hb.appendChild(s1);
       var s2 = document.createElement("span");
       var bits = [];
-      if (t.videos) bits.push(t.videos + (t.videos === 1 ? " Video" : " Videos"));
-      bits.push(t.photos ? t.photos + (t.photos === 1 ? " Morning Photo 📸" : " Morning Photos 📸") : "Box not opened");
+      if (cc) bits.push(cc.videos + (cc.videos === 1 ? " Video" : " Videos") + " (" + t.c.tries.length + (t.c.tries.length === 1 ? " try)" : " tries)"));
+      var bv = curC(t.b);
+      bits.push(bv ? bv + (bv === 1 ? " Morning Photo 📸" : " Morning Photos 📸") + " (" + t.b.tries.length + (t.b.tries.length === 1 ? " try)" : " tries)") : "Box not opened");
       s2.textContent = " · " + bits.join(" · ");
       hb.appendChild(s2);
       row.appendChild(hd); row.appendChild(hb); list.appendChild(row);
     });
   }
 
+  function lastScenarioBefore(data, k) {
+    var keys = Object.keys(data).filter(function (d) { var t = normDay(data, d); return d < k && t.c; }).sort();
+    if (!keys.length) return null;
+    return curC(normDay(data, keys[keys.length - 1]).c).scenario;
+  }
+  function pickScenarioFor(data, k, st) {
+    var avoid = [];
+    var prevDay = lastScenarioBefore(data, k);
+    if (prevDay) avoid.push(prevDay);
+    if (st) avoid.push(curC(st).scenario);
+    var pool = SCENARIOS.filter(function (x) { return avoid.indexOf(x) < 0; });
+    return pool[rnd(pool.length)];
+  }
+
+  // Records the new try in storage BEFORE the animation, so a refresh mid-animation never grants an extra try.
   function pullCracker() {
     var now = new Date(), k = keyOf(now);
     if (busyCracker || phase(k) !== "active") return;
+    var st = normDay(load(), k).c;
+    if (st) { render(); return; }
+    doCrackerTry(k);
+  }
+  function gambleCracker() {
+    var now = new Date(), k = keyOf(now);
+    if (busyCracker || phase(k) !== "active") return;
+    var st = normDay(load(), k).c;
+    if (!st || decided(st)) { render(); return; }
+    doCrackerTry(k);
+  }
+  function doCrackerTry(k) {
     var data = load();
-    if (data[k] && data[k].scenario) { render(); return; }
+    var day = data[k] && typeof data[k] === "object" ? data[k] : {};
+    var st = normDay(data, k).c || { tries: [], locked: false };
+    if (st.locked || st.tries.length >= MAX_TRIES) { render(); return; }
+    st.tries.push({ scenario: pickScenarioFor(data, k, st.tries.length ? st : null), videos: 1 + rnd(5) });
+    if (st.tries.length >= MAX_TRIES) { st.locked = true; st.lockedTry = MAX_TRIES; }
+    day.c = st; data[k] = day; save(data);
+
     busyCracker = true;
     audio();
     cracker.disabled = true; pullBtn.disabled = true;
+    $("crackerLockBtn").disabled = true; $("crackerGambleBtn").disabled = true;
+    $("crackerChoice").classList.add("hidden");
+    $("ticket").classList.add("hidden");
     pullBtn.textContent = "PULLING...";
-    cracker.classList.remove("idle"); cracker.classList.add("shaking");
+    cracker.classList.remove("idle", "pulled"); cracker.classList.add("shaking");
     tone(300, 0.08, "square", 0.05); tone(300, 0.08, "square", 0.05, 0.15); tone(300, 0.08, "square", 0.05, 0.3);
     buzz([30, 40, 30]);
     setTimeout(function () {
-      var d2 = load();
-      if (!(d2[k] && d2[k].scenario)) {
-        d2[k] = d2[k] || {};
-        d2[k].scenario = pickScenario(d2, k);
-        d2[k].videos = 1 + rnd(5);
-        save(d2);
-      }
       cracker.classList.remove("shaking"); cracker.classList.add("pulled");
       crackPop(); buzz([60, 30, 120]);
       burst(cracker, PINKGOLD, 120);
       setTimeout(function () { busyCracker = false; render(); }, 650);
     }, 480);
   }
+  function lockCracker() {
+    var k = keyOf(new Date());
+    if (busyCracker) return;
+    var data = load(), st = normDay(data, k).c;
+    if (!st || decided(st)) { render(); return; }
+    st.locked = true; st.lockedTry = st.tries.length;
+    data[k].c = st; save(data);
+    tone(660, 0.2, "triangle", 0.1); tone(990, 0.3, "triangle", 0.1, 0.1);
+    buzz([40]);
+    render();
+  }
 
   function openBox() {
     var now = new Date(), k = keyOf(now);
     if (busyBox || phase(k) !== "active") return;
+    var st = normDay(load(), k).b;
+    if (st) { render(); return; }
+    doBoxTry(k);
+  }
+  function gambleBox() {
+    var now = new Date(), k = keyOf(now);
+    if (busyBox || phase(k) !== "active") return;
+    var st = normDay(load(), k).b;
+    if (!st || decided(st)) { render(); return; }
+    doBoxTry(k);
+  }
+  function doBoxTry(k) {
     var data = load();
-    if (data[k] && data[k].photos) { render(); return; }
+    var day = data[k] && typeof data[k] === "object" ? data[k] : {};
+    var st = normDay(data, k).b || { tries: [], locked: false };
+    if (st.locked || st.tries.length >= MAX_TRIES) { render(); return; }
+    st.tries.push(1 + rnd(10));
+    if (st.tries.length >= MAX_TRIES) { st.locked = true; st.lockedTry = MAX_TRIES; }
+    day.b = st; data[k] = day; save(data);
+
     busyBox = true;
     audio();
     gift.disabled = true; boxBtn.disabled = true;
+    $("boxKeepBtn").disabled = true; $("boxGambleBtn").disabled = true;
+    $("boxChoice").classList.add("hidden");
+    $("photocard").classList.add("hidden");
     boxBtn.textContent = "OPENING...";
-    gift.classList.remove("idle"); gift.classList.add("wiggle");
+    gift.classList.remove("idle", "open"); gift.classList.add("wiggle");
     tone(400, 0.06, "square", 0.04); tone(400, 0.06, "square", 0.04, 0.16); tone(400, 0.06, "square", 0.04, 0.32);
     buzz([25, 40, 25, 40, 25]);
     setTimeout(function () {
-      var d2 = load();
-      if (!(d2[k] && d2[k].photos)) {
-        d2[k] = d2[k] || {};
-        d2[k].photos = 1 + rnd(10);
-        save(d2);
-      }
       gift.classList.remove("wiggle"); gift.classList.add("open");
       boxPop(); buzz([50, 30, 90]);
       burst(gift, PINKGOLD, 90);
       setTimeout(function () { busyBox = false; render(); }, 750);
     }, 520);
   }
+  function keepBox() {
+    var k = keyOf(new Date());
+    if (busyBox) return;
+    var data = load(), st = normDay(data, k).b;
+    if (!st || decided(st)) { render(); return; }
+    st.locked = true; st.lockedTry = st.tries.length;
+    data[k].b = st; save(data);
+    tone(660, 0.2, "triangle", 0.1); tone(990, 0.3, "triangle", 0.1, 0.1);
+    buzz([40]);
+    render();
+  }
+
+  $("crackerLockBtn").addEventListener("click", lockCracker);
+  $("crackerGambleBtn").addEventListener("click", gambleCracker);
+  $("boxKeepBtn").addEventListener("click", keepBox);
+  $("boxGambleBtn").addEventListener("click", gambleBox);
 
   cracker.addEventListener("click", pullCracker);
   pullBtn.addEventListener("click", pullCracker);
@@ -771,11 +941,12 @@
     });
   }
   $("copyBtn").addEventListener("click", function () {
-    var k = keyOf(new Date()), t = load()[k] || {};
+    var k = keyOf(new Date()), t = normDay(load(), k);
+    var cc = curC(t.c), bv = curC(t.b);
     var lines = ["🎀 WORSHIP JORJA VIP · DAY " + dayNum(k) + " · " + pretty(k).toUpperCase() + " 🎀"];
-    lines.push("Scenario: " + (t.scenario || "not pulled yet"));
-    lines.push("Videos: " + (t.videos ? t.videos : "—"));
-    lines.push("Morning Photos: " + (t.photos ? t.photos : "not opened yet"));
+    lines.push("Scenario: " + (cc ? cc.scenario : "not pulled yet") + (t.c ? (decided(t.c) ? " (Locked In)" : " (undecided)") : ""));
+    lines.push("Videos: " + (cc ? cc.videos : "—"));
+    lines.push("Morning Photos: " + (bv ? bv : "not opened yet") + (t.b ? (decided(t.b) ? " (Locked In)" : " (undecided)") : ""));
     copyText(lines.join("\n")).then(function () {
       $("copyBtn").textContent = "Copied!";
       setTimeout(function () { $("copyBtn").textContent = "Copy Today’s Drop"; }, 2000);
@@ -785,8 +956,8 @@
   setInterval(function () {
     var now = new Date(), k = keyOf(now);
     if (k !== shownKey) { render(); return; }
-    var t = load()[k] || {};
-    updateLocks(now, k, phase(k), !!t.scenario, !!t.photos);
+    var t = normDay(load(), k);
+    updateLocks(now, k, phase(k), decided(t.c), decided(t.b));
   }, 1000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) render(); });
 
